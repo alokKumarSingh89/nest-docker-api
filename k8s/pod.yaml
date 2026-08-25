@@ -1,0 +1,14 @@
+apiVersion: v1
+kind: Pod
+
+metadata:
+  name: nestjs-api
+  labels:
+    app: nestjs-api
+
+spec:
+  containers:
+    - name: api
+      image: nestjs-api:production
+      ports:
+        - containerPort: 3000

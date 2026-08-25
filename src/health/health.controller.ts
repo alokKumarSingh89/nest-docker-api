@@ -1,24 +1,25 @@
 import { Controller, Get } from '@nestjs/common';
-import {
-  HealthCheck,
-  HealthCheckService,
-  PrismaHealthIndicator,
-} from '@nestjs/terminus';
-import { PrismaService } from '../prismaS/prisma.service';
+
+import { HealthCheck, HealthCheckService } from '@nestjs/terminus';
+
+import { PrismaHealthIndicator } from './prisma.health';
 
 @Controller('health')
 export class HealthController {
   constructor(
     private readonly health: HealthCheckService,
     private readonly prismaHealth: PrismaHealthIndicator,
-    private readonly prisma: PrismaService,
   ) {}
 
-  @Get()
+  @Get('live')
   @HealthCheck()
-  check() {
-    return this.health.check([
-      () => this.prismaHealth.pingCheck('database', this.prisma),
-    ]);
+  live() {
+    return this.health.check([]);
+  }
+
+  @Get('ready')
+  @HealthCheck()
+  ready() {
+    return this.health.check([() => this.prismaHealth.isHealthy()]);
   }
 }
